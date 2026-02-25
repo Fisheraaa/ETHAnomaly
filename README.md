@@ -1,7 +1,9 @@
 # Ethereum Anomaly Transaction Detection Prototype
 
+> **Note:** As a first-year college student with limited in-depth knowledge and budget constraints, I haven't used models I'm not fully familiar with or built an actual deployment. However, implementing these enhancements would be straightforward thanks to my strong vibe-coding ability.
+
 ## Introduction
-This project fetches the latest block transactions from the Ethereum Sepolia testnet, detects anomalous transactions through multiple rules, and provides an interactive visualization dashboard.
+This project fetches the latest block transactions from the Ethereum Sepolia testnet(user can change to mainnet), detects anomalous transactions through multiple rules, and provides an interactive visualization dashboard.
 
 ## Tech Stack
 - Python 3.8+
@@ -81,6 +83,29 @@ All parameters can be configured via environment variables or the `.env` file:
 
 After modifying parameters, re-run `analyze.py` for the new thresholds to take effect.
 
+## Robustness Analysis
+
+- Filtering out `value=0` transactions may miss important contract calls (e.g., token transfers), causing false negatives.
+- Improper handling of empty `to` fields (contract creation) affects the completeness of receiver address statistics.
+- Only counting sender addresses fails to identify abnormal behavior from high-frequency receivers.
+- IQR detection can become ineffective when data is highly concentrated or contains many duplicate values, requiring lower bound protection and fallback strategies.
+- The batch-processing mode limits data freshness, making it impossible to respond to anomalous transactions in real time.
+
+## Future Roadmap
+
+### Short-term
+- Add email alerts: automatically send notifications when anomalies are detected.
+- Introduce a sliding window baseline: assess the relative abnormality of addresses by incorporating historical data.
+
+### Mid-term
+- Integrate machine learning models (e.g., Isolation Forest, Autoencoders) to enhance detection intelligence.
+- Add time-series anomaly detection to monitor network-level metrics (e.g., transaction volume, gas price).
+
+### Long-term
+- Dockerize the application: enable containerized deployment for consistent environments.
+- Deploy on AWS Free Tier: make the service publicly accessible for continuous operation.
+- Support Ethereum Mainnet: switch networks via configuration and handle large-scale mainnet data.
+
 ## FAQ
 
 **Q: What if some blocks fail during data fetching?**
@@ -94,13 +119,6 @@ A: The dashboard caches data for 10 minutes by default. You can wait for automat
 
 **Q: How to view only anomalies caused by high-frequency addresses?**
 A: In `anomalies.csv`, transactions with `'freq'` in the `reason` column are high-frequency address anomalies. You can filter them using pandas.
-
-## Future Expansion Plans
-
-- Add real-time alerts (email/DingTalk notifications)
-- Support Ethereum mainnet
-- Integrate machine learning anomaly detection models (e.g., Isolation Forest, DBSCAN clustering)
-- Deploy to cloud (Streamlit Sharing, Heroku, etc.)
 
 ## License
 
